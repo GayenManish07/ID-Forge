@@ -19,6 +19,20 @@ The challenge targets next-generation identity document fraud detection across *
 
 ---
 
+## Documentation Index
+
+For deep technical recall across every component of the repository, see the documentation suite under [`docs/`](docs/):
+
+| Document | Focus |
+| :--- | :--- |
+| [`docs/architecture.md`](docs/architecture.md) | End-to-end `ViTDeepSets` + Adversarial GRL tensor-shape trace, parameter breakdown, dual-stream AIDE & forensic pipelines, Mermaid diagrams, and repository map |
+| [`docs/methodology.md`](docs/methodology.md) | Deep Sets permutation-invariant formulation, Ganin GRL schedule $\alpha(p)$, minimax adversarial loss, cross-domain split rationale, SRM/FFT/AIDE forensic theory, and Isotonic calibration |
+| [`docs/data-pipeline.md`](docs/data-pipeline.md) | Verified FREUID dataset statistics (`train.csv` & `sample_submission.csv`), `CrossDomainIDDataset` & `DeepSetsTestDataset` pipelines, left-join zero-padding (`%.6f`), and `.npy` cache catalog |
+| [`docs/code-walkthrough.md`](docs/code-walkthrough.md) | Complete walkthrough of `src/train_deepsets.py` & `src/infer_deepsets.py`, CLI flags & `ID_FORGE_DATA_DIR`, cell-by-cell map of all 24 cells in `notebooks/eda.ipynb`, and implementation quirks |
+| [`docs/experiments-and-results.md`](docs/experiments-and-results.md) | FREUID Challenge 2026 overview, biometric PAD metrics (APCER @ 1% BPCER / AuDET), Private LB standing (#86 / 269), walkthrough of all 4 figures, hyperparameters, and CLI recipes |
+
+---
+
 ## Competition & Leaderboard
 
 - **Competition**: [The FREUID Challenge 2026 - IJCAI-ECAI](https://www.kaggle.com/competitions/the-freuid-challenge-2026-ijcai-ecai)
@@ -110,7 +124,7 @@ All exploratory analyses and comparative modeling experiments are preserved clea
 | **AIDE Hybrid Dual-Stream + Isotonic Calibration** | Frozen `convnext_base` (224x224, 1024-d) + FFT-ranked Top-2 High/Low 32x32 patches -> 5x5 SRM -> `ResNet-50` (2048-d) -> 5-fold MLP (`3072 -> 512 -> 128 -> 1`, GELU, Dropout 0.3) + OOF `IsotonicRegression` | 5-fold Stratified CV (all 69,352 samples) | **0.9689** mean Val ROC-AUC (Folds: `0.9693`, `0.9697`, `0.9691`, `0.9673`, `0.9691`) |
 | **ViT + Deep Sets + Adversarial GRL** | Frozen `vit_base_patch16_224` patch set -> Deep Sets (`phi`, `sum`, `rho`) + GRL domain discriminator (`src/train_deepsets.py`) | Strict cross-domain (`Guinea/Benin/Mozambique` -> `Egypt/Mauritius`) | Standalone cross-domain pipeline + UMAP embedding analysis |
 
-> Note: `notebooks/eda.ipynb` also includes side-by-side visual forensics (Laplacian edge-discontinuity maps, median-blur noise residuals, CLAHE-amplified noise variance, and CLAHE-amplified `YCrCb` `Cr` chrominance maps) as well as a differentiable end-to-end AIDE fine-tuning prototype (`Cell 22`).
+> Note: `notebooks/eda.ipynb` also includes side-by-side visual forensics (Laplacian edge-discontinuity maps, median-blur noise residuals, CLAHE-amplified noise variance, and CLAHE-amplified `YCrCb` `Cr` chrominance maps) as well as a differentiable end-to-end AIDE fine-tuning prototype (`Cell 23`).
 
 ---
 
@@ -145,6 +159,12 @@ ID-Forge/
 │   ├── freuid_srm_fft.png              # Authentic vs. forged EGYPT/DL SRM & FFT grid
 │   ├── leaderboard.png                 # Kaggle Private Leaderboard standing (#86 / 269 teams)
 │   └── target_domain_embeddings.png    # Unseen target-domain UMAP projection
+├── docs/
+│   ├── architecture.md                 # End-to-end ViTDeepSets, GRL, AIDE & forensic architectures
+│   ├── code-walkthrough.md             # Scripts, CLI flags, 24-cell notebook map & quirks
+│   ├── data-pipeline.md                # FREUID stats, Dataset classes, zero-padding & .npy caches
+│   ├── experiments-and-results.md      # PAD metrics, LB standing, figure walkthroughs & CLI recipes
+│   └── methodology.md                  # Deep Sets, GRL math, cross-domain split & forensic theory
 ├── notebooks/
 │   └── eda.ipynb                       # 24-cell EDA, forensic, AIDE & calibration notebook (outputs stripped)
 ├── src/
