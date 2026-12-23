@@ -1,0 +1,54 @@
+# Datasets & image directories (downloaded from Kaggle)
+train/
+test/
+public_test/
+train_sample/
+data/
+
+# Model checkpoints & weights
+checkpoints/
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.onnx
+
+# Pre-extracted feature arrays & serialized artifacts
+*.npy
+*.npz
+*.pkl
+*.joblib
+*.h5
+
+# Competition metadata & submission CSVs
+*.csv
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+*.7z
+
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Environments & secrets
+.venv/
+venv/
+env/
+.env
+kaggle.json
+
+# Experiment logs & IDE / OS files
+wandb/
+runs/
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
