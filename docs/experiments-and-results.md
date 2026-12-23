@@ -6,7 +6,7 @@ This document summarizes **The FREUID Challenge 2026 (IJCAI-ECAI)** evaluation p
 
 ## 1. Competition Overview & Biometric PAD Metrics
 
-- **Competition**: [The FREUID Challenge 2026 - IJCAI-ECAI](https://www.kaggle.com/competitions/the-freuid-challenge-2026-ijcai-ecai)
+- **Competition**: [The FREUID Challenge 2026 - IJCAI-ECAI](https://www.kaggle.com/competitions/the-freuid-challenge-2026-ijcai-ecai) ([Dataset Download Page](https://www.kaggle.com/competitions/the-freuid-challenge-2026-ijcai-ecai/data))
 - **Organizers**: Microblink Fraud Lab, University of Zagreb (UniZG FER), and Politecnico di Torino
 - **Timeline & Scale**: May 15 – July 16, 2026; **269 teams** / **304 participants**; **4,200+ submissions**
 - **Threat Model**: Identity document fraud spanning **physical tampering**, **generative AI (GenAI) digital manipulation**, and **print-and-capture presentation attacks**, tested on **unseen country document templates**.
@@ -37,6 +37,29 @@ Unlike standard ROC-AUC (which integrates uniformly over all decision thresholds
 
 - The Private LB screenshot (`assets/leaderboard.png`) shows Manish Gayen positioned at **#86** with a massive **`▲ 167`** upward shakeup from the Public Leaderboard (`4` entries, Private LB score `1.00000`), surrounded by teams ranked #84–#88 (`Akash_is_a_whale`, #85 deleted account, `Duong Nguyen`, and `AIOZ-RnD` with 82 entries dropping `▼ 87`) all registering `1.00000` PAD error on the stringent unseen-template private test suite.
 - This stark gap between in-domain CV ROC-AUC (`0.9689` on FREUID training templates) and Private LB PAD error (`1.00000`) underscores the extreme difficulty of achieving low APCER @ 1% BPCER under zero-shot country-template shift and motivates the template-invariant `ViTDeepSets` + GRL architecture.
+
+### Tracked Kaggle Submission Artifact (`submission.csv`)
+
+The submitted Kaggle entry is tracked at [`submission.csv`](../submission.csv) (`6,141,184` bytes / ~`5.86 MB`, `142,818` rows x `2` columns `id,label`, `0` nulls, fixed-point `%.6f`):
+
+| Property | Value |
+| :--- | :--- |
+| **Row Count & Alignment** | `142,818` unique IDs matching `sample_submission.csv` 1:1 |
+| **Range (`min` / `max`)** | `0.000000` / `1.000000` |
+| **Central Tendency (`mean` / `std` / `median`)** | `0.496885` / `0.299355` / `0.495732` |
+| **Zero / Non-Zero Split** | `7` exact zeros (`0.0049%`) / `142,811` non-zero predictions (`99.9951%`) |
+| **Threshold Split (`>= 0.5`)** | `70,838` rows (`49.6002%`) |
+| **Public `test/` Subset (`7,821` IDs)** | 5-fold AIDE ensemble predictions (`mean=0.452286`, `median=0.247605`, `7` exact zeros, `3,293 >= 0.5`) |
+| **Remaining Private IDs (`134,997` IDs)** | `Uniform(0, 1)` placeholder values (`mean=0.499469`, `median=0.500313`, `0` zeros) |
+
+```csv
+id,label
+0009cd06cf8c426789aa58b2b05c60d2,0.000012
+000c9f83f98c4babac3f030df5300a8e,0.128565
+00102eb7a93f4dfca8e3795ff1b12b5f,0.001221
+00150ae8ab994f22bb1aa188836a5856,0.193957
+0022725516a14f7c93f4e2ddebbb0c58,0.132019
+```
 
 ---
 
@@ -127,6 +150,18 @@ source .venv/bin/activate
 # .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
+
+### Dataset Download & Checkpoints
+
+Download the FREUID dataset from the **[Kaggle Competition Data Page](https://www.kaggle.com/competitions/the-freuid-challenge-2026-ijcai-ecai/data)** (see [`train/README.md`](../train/README.md) and [`test/README.md`](../test/README.md) for expected paths):
+
+```bash
+kaggle competitions download -c the-freuid-challenge-2026-ijcai-ecai
+unzip the-freuid-challenge-2026-ijcai-ecai.zip -d .
+```
+
+- **Expected placement**: `train/*.jpeg` (`69,352` images), `test/*.jpeg` (`7,821` images), plus `train.csv` and `sample_submission.csv` at the repository root.
+- **No `.pth` checkpoints committed**: All model weights under `checkpoints/` are gitignored; reproduce `checkpoints/best_model_vit_deepsets_domain_adaptation.pth` locally using the training command below before running `src/infer_deepsets.py`.
 
 ### Training `ViTDeepSets` (Cross-Domain Source $\rightarrow$ Unseen Target)
 

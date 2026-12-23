@@ -4,7 +4,18 @@ This document records the exact statistics of the **FREUID Challenge 2026** data
 
 ---
 
-## 1. FREUID Dataset Statistics
+## 1. FREUID Dataset Statistics & Download
+
+Raw dataset images and metadata CSVs are hosted on Kaggle and excluded from Git; tracked placeholder instructions live in [`train/README.md`](../train/README.md) and [`test/README.md`](../test/README.md).
+
+- **Competition Data Page**: [https://www.kaggle.com/competitions/the-freuid-challenge-2026-ijcai-ecai/data](https://www.kaggle.com/competitions/the-freuid-challenge-2026-ijcai-ecai/data)
+- **Competition Overview**: [https://www.kaggle.com/competitions/the-freuid-challenge-2026-ijcai-ecai](https://www.kaggle.com/competitions/the-freuid-challenge-2026-ijcai-ecai)
+- **Kaggle CLI Download**:
+  ```bash
+  kaggle competitions download -c the-freuid-challenge-2026-ijcai-ecai
+  unzip the-freuid-challenge-2026-ijcai-ecai.zip -d .
+  ```
+- **Expected Placement**: `train/*.jpeg` (`69,352` images), `test/*.jpeg` (`7,821` images), plus `train.csv` and `sample_submission.csv` at the repository root. Note that `DeepSetsTestDataset` in [`src/infer_deepsets.py`](../src/infer_deepsets.py) filters files strictly by `('.jpeg', '.jpg', '.png', '.JPEG', '.JPG', '.PNG')`, so `test/README.md` is safely ignored during inference.
 
 ### 1.1 Training Metadata (`train.csv`)
 
@@ -125,11 +136,11 @@ flowchart LR
 
 ---
 
-## 3. Local Pre-Extracted Feature Caches & Submission Artifacts
+## 3. Tracked Submission, Local Feature Caches & Ignored Artifacts
 
-All large binary caches and generated CSVs are excluded via [`.gitignore`](../.gitignore), but remain documented here for full local workspace recall:
+Raw images (`train/*`, `test/*`), `.pth` model checkpoints (`checkpoints/`, `*.pth` — **not committed** to Git; reproducible locally via `python src/train_deepsets.py`), large `.npy` feature caches, and auxiliary CSVs remain excluded via [`.gitignore`](../.gitignore). Only the submitted Kaggle entry ([`submission.csv`](../submission.csv), via `!submission.csv`) and the dataset directory placeholders ([`train/README.md`](../train/README.md), [`test/README.md`](../test/README.md)) are tracked in Git.
 
-### 3.1 `.npy` Feature Cache Artifacts
+### 3.1 `.npy` Feature Cache Artifacts (Ignored)
 
 | Filename | Shape | Dtype | Size on Disk | Producer | Consumers | Contents |
 | :--- | :--- | :--- | ---: | :--- | :--- | :--- |
@@ -138,14 +149,42 @@ All large binary caches and generated CSVs are excluded via [`.gitignore`](../.g
 | `aide_train_features.npy` | `(69352, 3072)` | `float32` | 852,197,504 B (~812.7 MB) | `eda.ipynb` Cell 17 | `eda.ipynb` Cells 18 & 22 | Concatenated AIDE `[f_patch (2048) \|\| f_semantic (1024)]` features |
 | `aide_train_labels.npy` | `(69352,)` | `int64` | 554,944 B (~542 KB) | `eda.ipynb` Cell 17 | `eda.ipynb` Cells 18 & 22 | Aligned binary authenticity labels (`0` / `1`) |
 
-### 3.2 Generated Submission CSVs (Local Workspace)
+### 3.2 Tracked Kaggle Submission (`submission.csv`) & Local Submission CSVs
 
-| Filename | Rows | Non-Zero Predictions | Mean (Non-Zero) | Source Pipeline | Padding Behavior |
-| :--- | ---: | ---: | ---: | :--- | :--- |
-| `deep_sets_submission.csv` | 142,818 | 7,821 | `0.474633` | `src/infer_deepsets.py` | `0.000000` for `134,997` missing IDs (`%.6f`) |
-| `final_submission.csv` | 142,818 | 7,814 | `0.452691` | `eda.ipynb` Cells 19–21 (AIDE 5-fold) | `0.000000` for `134,997` missing IDs (`%.6f`); 7 local test predictions rounded to `0.000000` |
-| `calibrated_submission.csv` | 142,818 | 5,957 | `0.585695` | `eda.ipynb` Cell 22 (Isotonic AIDE) | Isotonic step function mapped ~1,857 lowest-confidence predictions to `0.000000` |
-| `submission.csv` / `submission_fixed.csv` | 142,818 | 142,811 | `0.496910` | `eda.ipynb` Cells 12, 19–20 (earlier drafts) | Random `Uniform(0, 1)` fill for missing IDs (superseded by zero-padding) |
+The submitted Kaggle entry is tracked at repository root as [`submission.csv`](../submission.csv) (`6,141,184` bytes / ~`5.86 MB`), verified directly on disk:
+
+| Metric | Verified Value (`submission.csv`) |
+| :--- | :--- |
+| **Rows x Columns** | `142,818` rows x `2` columns (`id`, `label`), `0` nulls, `142,818` unique IDs (exact 1:1 order match with `sample_submission.csv`) |
+| **Formatting** | Fixed-point 6 decimals (`%.6f`), zero scientific notation |
+| **Min / Max** | `0.000000` / `1.000000` |
+| **Mean / Std / Median** | `0.496885` / `0.299355` / `0.495732` (`Q25 = 0.235170`, `Q75 = 0.757499`, `Q90 = 0.913592`, `Q99 = 0.999783`) |
+| **Exact Zeros (`label == 0.0`)** | `7` rows (`0.0049%`) |
+| **Non-Zero (`label > 0.0`)** | `142,811` rows (`99.9951%`, non-zero mean `0.496910`) |
+| **Predicted `>= 0.5`** | `70,838` rows (`49.6002%`) |
+| **Public `test/` Subset (`7,821` IDs)** | Exact match with 5-fold AIDE ensemble (`final_submission.csv`): `min=0.000000`, `max=1.000000`, `mean=0.452286`, `median=0.247605`, `7` zeros, `3,293` `>= 0.5` |
+| **Private / Non-Local Subset (`134,997` IDs)** | `Uniform(0, 1)` placeholder fill (`eda.ipynb` Cells 19–20): `min=0.000006`, `max=0.999992`, `mean=0.499469`, `median=0.500313`, `0` zeros |
+
+First 5 rows of [`submission.csv`](../submission.csv):
+
+```csv
+id,label
+0009cd06cf8c426789aa58b2b05c60d2,0.000012
+000c9f83f98c4babac3f030df5300a8e,0.128565
+00102eb7a93f4dfca8e3795ff1b12b5f,0.001221
+00150ae8ab994f22bb1aa188836a5856,0.193957
+0022725516a14f7c93f4e2ddebbb0c58,0.132019
+```
+
+Comparison across all submission CSVs in the local workspace:
+
+| Filename | Git Status | Rows | Non-Zero Predictions | Overall / Non-Zero Mean | Source Pipeline | Padding Behavior |
+| :--- | :--- | ---: | ---: | :---: | :--- | :--- |
+| [`submission.csv`](../submission.csv) | **Tracked** | 142,818 | 142,811 | `0.496885` / `0.496910` | `eda.ipynb` Cells 19–20 (Kaggle entry) | 5-fold AIDE on `7,821` public test IDs + `Uniform(0, 1)` fill (`%.6f`) |
+| `submission_fixed.csv` | Ignored | 142,818 | 142,811 | `0.496885` / `0.496910` | `eda.ipynb` Cell 20 (byte-identical copy) | Same as `submission.csv` |
+| `final_submission.csv` | Ignored | 142,818 | 7,814 | `0.024768` / `0.452691` | `eda.ipynb` Cells 19–21 (AIDE 5-fold) | `0.000000` for `134,997` missing IDs (`%.6f`); 7 local test predictions rounded to `0.000000` |
+| `calibrated_submission.csv` | Ignored | 142,818 | 5,957 | `0.024430` / `0.585695` | `eda.ipynb` Cell 22 (Isotonic AIDE) | Isotonic step function mapped ~1,857 lowest-confidence predictions to `0.000000` |
+| `deep_sets_submission.csv` | Ignored | 142,818 | 7,821 | `0.025992` / `0.474633` | `src/infer_deepsets.py` | `0.000000` for `134,997` missing IDs (`%.6f`) |
 
 ---
 

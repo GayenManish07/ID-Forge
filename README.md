@@ -45,6 +45,7 @@ For deep technical recall across every component of the repository, see the docu
 | **Final (Private) Rank** | **#86 / 269 teams** (`▲ 167` spots from Public LB) |
 | **Private LB Score (PAD Error)** | **`1.00000`** *(lower is better)* |
 | **Total Submissions (Entries)** | **`4`** |
+| **Tracked Kaggle Submission** | [`submission.csv`](submission.csv) (`~5.86 MB`, `142,818` rows x `2` cols `id,label`, `0` nulls, `min=0.000000`, `max=1.000000`, `mean=0.496885`, `median=0.495732`, `7` exact zeros [`0.0049%`], `142,811` non-zero [`99.9951%`]) |
 
 ![Kaggle Private Leaderboard Standing — Manish Gayen (#86 / 269 teams)](assets/leaderboard.png)
 
@@ -63,8 +64,8 @@ The local FREUID training release (`train.csv`) contains **69,352** labeled iden
 | `MAURITIUS/ID` | 8,002 | 5,360 | 13,362 | 15 | Unseen Target (Validation) |
 | **Total** | **40,005** | **29,347** | **69,352** | **20** | **40,123 Train / 29,229 Val** |
 
-- **Public Test Images (`test/`)**: `7,821` JPEG images.
-- **Submission Template (`sample_submission.csv`)**: `142,818` total test IDs (`id,label`). During local inference, `src/infer_deepsets.py` aligns predictions for all discovered local test images against `sample_submission.csv`, zero-pads remaining private-test IDs to `0.000000`, and exports fixed-point decimals (`%.6f`) without scientific notation.
+- **Public Test Images ([`test/README.md`](test/README.md))**: `7,821` JPEG images (training images documented in [`train/README.md`](train/README.md); raw datasets available on the [Kaggle FREUID Data Page](https://www.kaggle.com/competitions/the-freuid-challenge-2026-ijcai-ecai/data)).
+- **Submission Template (`sample_submission.csv`) & Tracked Entry ([`submission.csv`](submission.csv))**: `142,818` total test IDs (`id,label`). The submitted Kaggle entry is committed at [`submission.csv`](submission.csv) (~5.86 MB, fixed-point `%.6f`, `7,821` public-test predictions + `134,997` placeholder rows; see [`docs/data-pipeline.md`](docs/data-pipeline.md) for full statistics). During local standalone inference, `src/infer_deepsets.py` aligns predictions for all discovered local test images against `sample_submission.csv`, zero-pads remaining private-test IDs to `0.000000`, and exports fixed-point decimals (`%.6f`) without scientific notation.
 
 ---
 
@@ -170,8 +171,13 @@ ID-Forge/
 ├── src/
 │   ├── train_deepsets.py               # ViT + Deep Sets + Adversarial GRL training & UMAP script
 │   └── infer_deepsets.py               # Standalone test-set inference & Kaggle submission generator
-├── .gitignore                          # Excludes raw datasets, checkpoints, .npy caches & CSV submissions
+├── test/
+│   └── README.md                       # Kaggle download & placement instructions for 7,821 test JPEGs
+├── train/
+│   └── README.md                       # Kaggle download & placement instructions for 69,352 train JPEGs
+├── .gitignore                          # Tracks submission.csv & data READMEs; ignores images, .pth, .npy & other CSVs
 ├── requirements.txt                    # Python dependencies across training, inference & EDA
+├── submission.csv                      # Tracked Kaggle submission entry (~5.86 MB, 142,818 rows, %.6f)
 └── README.md
 ```
 
@@ -192,23 +198,28 @@ pip install -r requirements.txt
 
 ### 2. Download the Kaggle Competition Dataset
 
-Ensure your [Kaggle API credentials](https://www.kaggle.com/docs/api) are configured, then download and extract the FREUID dataset into the repository root (or any custom directory referenced via `--data-dir` or `ID_FORGE_DATA_DIR`):
+Download the FREUID dataset directly from the **[Kaggle Competition Data Page](https://www.kaggle.com/competitions/the-freuid-challenge-2026-ijcai-ecai/data)** ([Competition Overview](https://www.kaggle.com/competitions/the-freuid-challenge-2026-ijcai-ecai)). Ensure your [Kaggle API credentials](https://www.kaggle.com/docs/api) are configured and competition rules are accepted, then download and extract the archive into the repository root (or any custom directory referenced via `--data-dir` or `ID_FORGE_DATA_DIR`):
 
 ```bash
 kaggle competitions download -c the-freuid-challenge-2026-ijcai-ecai
 unzip the-freuid-challenge-2026-ijcai-ecai.zip -d .
 ```
 
-Expected local layout (all ignored by `.gitignore`):
+Expected local layout (all raw images, `.pth` checkpoints, `.npy` caches, and auxiliary CSVs remain ignored by `.gitignore`; see [`train/README.md`](train/README.md) and [`test/README.md`](test/README.md) for folder-level details):
 
 ```text
 ID-Forge/
-├── train/                  # 69,352 training JPEG images
-├── test/                   # 7,821 public test JPEG images
+├── train/                  # 69,352 training JPEG images (train/*.jpeg) + tracked train/README.md
+├── test/                   # 7,821 public test JPEG images (test/*.jpeg) + tracked test/README.md
 ├── train.csv               # Columns: id, image_path, label, is_digital, type
 ├── sample_submission.csv   # 142,818 test IDs (id, label)
-└── checkpoints/            # Saved .pth model weights (auto-created on training)
+├── submission.csv          # Tracked Kaggle submission entry (~5.86 MB, 142,818 rows)
+└── checkpoints/            # Saved .pth model weights (not committed; auto-created by src/train_deepsets.py)
 ```
+
+> **Reproducibility & Dataloader Notes**:
+> - **No `.pth` checkpoints are committed** to Git (`checkpoints/` and `*.pth` are gitignored). Reproduce `checkpoints/best_model_vit_deepsets_domain_adaptation.pth` locally by running `python src/train_deepsets.py`.
+> - `src/infer_deepsets.py` filters `test/` strictly by image extensions `('.jpeg', '.jpg', '.png', '.JPEG', '.JPG', '.PNG')`, so keeping `test/README.md` in `test/` is completely safe and ignored by the dataloader.
 
 ---
 

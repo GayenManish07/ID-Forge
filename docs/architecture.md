@@ -142,8 +142,13 @@ ID-Forge/
 ├── src/
 │   ├── train_deepsets.py                     # ViTDeepSets + GRL cross-domain training & UMAP script
 │   └── infer_deepsets.py                     # Standalone test inference & Kaggle submission formatter
-├── .gitignore                                # Excludes raw images, checkpoints, .npy caches & CSVs
+├── test/
+│   └── README.md                             # Kaggle download & placement instructions for 7,821 test JPEGs
+├── train/
+│   └── README.md                             # Kaggle download & placement instructions for 69,352 train JPEGs
+├── .gitignore                                # Tracks submission.csv & data READMEs; ignores images, .pth, .npy & other CSVs
 ├── requirements.txt                          # Core, visualization & forensic Python dependencies
+├── submission.csv                            # Tracked Kaggle submission entry (~5.86 MB, 142,818 rows, %.6f)
 └── README.md                                 # Project overview, quickstart & documentation index
 ```
 
@@ -151,11 +156,11 @@ ID-Forge/
 
 | Local Path / File | Role | Producer |
 | :--- | :--- | :--- |
-| `train/`, `test/`, `train.csv`, `sample_submission.csv` | FREUID competition images & metadata | Kaggle CLI download |
-| `checkpoints/best_model_vit_deepsets_domain_adaptation.pth` | Best target-AUC `ViTDeepSets` weights (~331.4 MB) | `src/train_deepsets.py` |
+| `train/*.jpeg`, `test/*.jpeg`, `train.csv`, `sample_submission.csv` | FREUID competition images & metadata ([Kaggle Data Page](https://www.kaggle.com/competitions/the-freuid-challenge-2026-ijcai-ecai/data); see [`train/README.md`](../train/README.md) & [`test/README.md`](../test/README.md)) | `kaggle competitions download -c the-freuid-challenge-2026-ijcai-ecai` |
+| `checkpoints/best_model_vit_deepsets_domain_adaptation.pth` | Best target-AUC `ViTDeepSets` weights (~331.4 MB; **no `.pth` checkpoints committed** in Git) | Reproducible via `src/train_deepsets.py` |
 | `train_features.npy`, `train_labels.npy` | Cached ViT `[CLS]` `(69352, 768)` embeddings | `notebooks/eda.ipynb` (Cell 10) |
 | `aide_train_features.npy`, `aide_train_labels.npy` | Cached AIDE `(69352, 3072)` dual-stream embeddings | `notebooks/eda.ipynb` (Cell 17) |
-| `deep_sets_submission.csv`, `final_submission.csv`, `calibrated_submission.csv` | Formatted 142,818-row Kaggle submission CSVs | `src/infer_deepsets.py`, `notebooks/eda.ipynb` |
+| `deep_sets_submission.csv`, `final_submission.csv`, `calibrated_submission.csv`, `submission_fixed.csv` | Auxiliary 142,818-row CSVs (ignored; only the submitted Kaggle entry [`submission.csv`](../submission.csv) is tracked) | `src/infer_deepsets.py`, `notebooks/eda.ipynb` |
 
 ---
 

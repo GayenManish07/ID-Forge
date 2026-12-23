@@ -1,6 +1,9 @@
 # Datasets & image directories (downloaded from Kaggle)
-train/
-test/
+# Keep placeholder READMEs tracked while ignoring all downloaded images
+train/*
+!train/README.md
+test/*
+!test/README.md
 public_test/
 train_sample/
 data/
@@ -20,8 +23,9 @@ checkpoints/
 *.joblib
 *.h5
 
-# Competition metadata & submission CSVs
+# Competition metadata & submission CSVs (track only the submitted Kaggle entry)
 *.csv
+!submission.csv
 
 # Archives
 *.zip
