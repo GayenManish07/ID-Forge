@@ -176,6 +176,7 @@ ID-Forge/
 ├── train/
 │   └── README.md                       # Kaggle download & placement instructions for 69,352 train JPEGs
 ├── .gitignore                          # Tracks submission.csv & data READMEs; ignores images, .pth, .npy & other CSVs
+├── LICENSE                             # MIT License (code & documentation)
 ├── requirements.txt                    # Python dependencies across training, inference & EDA
 ├── submission.csv                      # Tracked Kaggle submission entry (~5.86 MB, 142,818 rows, %.6f)
 └── README.md
@@ -268,3 +269,9 @@ Run `python src/infer_deepsets.py --help` to view all CLI options.
 ## Author
 
 **Manish Gayen** — [GitHub (@GayenManish07)](https://github.com/GayenManish07)
+
+---
+
+## License
+
+This repository's code and documentation are released under the **MIT License** — see [`LICENSE`](LICENSE) for details. Copying, modification, and reuse are permitted with attribution. The FREUID dataset remains subject to the FREUID Challenge 2026 / Microblink Fraud Lab Kaggle competition terms.
